@@ -6,6 +6,7 @@ data/processed/**
 *.twbx
 *.hyper
 *.csv
+!tests/fixtures/**/*.csv
 *.parquet
 __pycache__/
 .pytest_cache/

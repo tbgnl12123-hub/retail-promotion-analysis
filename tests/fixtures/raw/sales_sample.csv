@@ -1,0 +1,5 @@
+date,store_id,product_id,sales_qty,revenue,stock_qty,price,promo_type
+2019-01-01,1,100,10,100.0,30,10.0,discount
+2019-01-02,1,100,6,66.0,18,11.0,
+2019-01-03,1,100,14,126.0,8,9.0,bundle
+2019-01-01,2,200,5,75.0,40,15.0,
