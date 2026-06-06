@@ -1,0 +1,10 @@
+.superpowers/
+data/raw/
+data/processed/
+*.twbx
+*.hyper
+*.csv
+*.parquet
+__pycache__/
+.pytest_cache/
+.DS_Store
