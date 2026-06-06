@@ -1,128 +1,131 @@
-# Retail Promotion Effectiveness Analysis Design
+# 新零售促销有效性与经营优化分析项目设计
 
-## Project Positioning
+## 项目定位
 
-This project is a portfolio-grade data analysis case for entry-level data analyst roles. It will analyze whether retail promotions are effective, which products and stores benefit most from promotions, and where promotion resources should be optimized.
+本项目是面向应届数据分析岗位的作品集项目，目标是完整展示业务理解、数据清洗、指标设计、探索性分析、可视化表达和业务建议输出能力。
 
-The business framing is new retail / ecommerce-style promotion operations. The dataset may come from a retail scenario rather than a pure ecommerce marketplace, because promotion analysis needs fields such as promotion type, price, inventory, product hierarchy, and store attributes.
+项目业务背景设定为“新零售 / 类电商促销运营分析”。企业开展了多种促销活动，但管理层不只关心促销期间销售额是否上升，更关心促销是否真正有效、哪些商品和门店值得继续投入、哪些促销可能带来库存压力或经营效率问题。
 
-## Recommended Dataset Direction
+本项目不追求复杂机器学习模型，重点是把数据分析岗常见的真实工作链路做完整：从业务问题出发，使用 PySpark 清洗和加工数据，用 Python 验证分析结论，最后用 Tableau 做出清晰、美观、可展示的经营看板。
 
-Use Kaggle's `Retail Sales Data` by Berkay Alan as the main dataset:
+## 推荐数据集
 
-- Source: `https://www.kaggle.com/datasets/berkayalan/retail-sales-data`
-- License: CC0 Public Domain
-- Scenario: Turkish retail company sales data
-- Time range: 2017 through 2019
-- Main files: `sales.csv`, `product_hierarchy.csv`, `store_cities.csv`
+主数据集建议使用 Kaggle 的 `Retail Sales Data` 数据集：
 
-This dataset fits the project because it has the fields needed for promotion effectiveness analysis:
+- 数据集地址：`https://www.kaggle.com/datasets/berkayalan/retail-sales-data`
+- 作者：Berkay Alan
+- 许可证：CC0 Public Domain
+- 业务场景：土耳其零售公司销售数据
+- 时间范围：2017 年至 2019 年
+- 主要文件：`sales.csv`、`product_hierarchy.csv`、`store_cities.csv`
 
-- Daily sales data at date, store, and product grain
-- Product metadata such as category or hierarchy
-- Store metadata such as city, store type, and store size
-- Promotion fields such as promotion flag, promotion type, discount bin, or campaign indicator
-- Operational fields such as stock, price, or inventory level
+选择该数据集的原因是它适合做促销有效性分析，字段结构比普通电商订单数据更完整：
 
-Primary dataset:
+- 具备日期、门店、商品粒度的日销售数据
+- 具备商品层级或商品属性信息
+- 具备城市、门店类型、门店规模等门店属性
+- 具备促销标记、促销类型、折扣区间或活动标识等促销字段
+- 具备库存、价格等经营字段，可用于分析促销带来的运营风险
+
+主数据源：
 
 - Kaggle Retail Sales Data by Berkay Alan
 
-Fallback candidates:
+备选数据源：
 
-- A retail sales promotion and demand forecasting dataset with explicit promotion fields, only if the primary Kaggle download is unavailable
-- A store sales dataset with promotion indicators, only if the primary Kaggle download is unavailable
-- A Superstore-style dataset only if the project pivots from promotion effectiveness to discount and profit analysis
+- 如果主数据集无法下载，可改用包含明确促销字段的 retail sales promotion and demand forecasting 类数据集
+- 如果主数据集无法下载，也可改用包含 promotion indicator 的 store sales 类数据集
+- 只有当项目主题从“促销有效性”调整为“折扣与利润分析”时，才考虑使用 Superstore 类数据集
 
-## Core Business Questions
+## 核心业务问题
 
-The project will answer four questions:
+项目将围绕四个问题展开：
 
-1. Did promotions improve sales performance compared with non-promotion periods?
-2. Which promotion types, product categories, stores, and time periods performed best?
-3. Did promotions create operational risks such as inventory pressure, low stock, or post-promotion sales decline?
-4. What should the business do in the next promotion cycle?
+1. 促销相比非促销期间，是否真的提升了销售表现？
+2. 哪些促销类型、商品品类、门店和时间段表现最好？
+3. 促销是否带来了库存压力、低库存风险或促销后销量回落？
+4. 下一轮促销资源应该优先投向哪里？
 
-## Analysis Grain And Data Model
+## 分析粒度与数据模型
 
-The main analysis table will use this grain:
+主分析宽表采用以下粒度：
 
 ```text
 date x store_id x product_id
 ```
 
-The PySpark pipeline will build a curated wide table containing:
+PySpark 流水线需要构建一张可分析宽表，包含以下字段组：
 
-- Date attributes: date, year, month, week, weekday, season
-- Product attributes: product_id, product category, product hierarchy fields
-- Store attributes: store_id, city, store type, store size
-- Sales metrics: sales quantity, revenue, average selling price
-- Promotion attributes: promotion flag, promotion type, discount or promotion bin
-- Inventory attributes: stock level, low-stock flag, inventory risk proxy
-- Derived fields: promotion sales share, promotion uplift proxy, post-promotion decline flag
+- 日期属性：日期、年份、月份、周、星期、季节
+- 商品属性：商品 ID、商品品类、商品层级字段
+- 门店属性：门店 ID、城市、门店类型、门店规模
+- 销售指标：销量、销售额、平均售价
+- 促销属性：是否促销、促销类型、折扣区间或促销区间
+- 库存属性：库存水平、低库存标记、库存风险代理指标
+- 衍生字段：促销销售占比、促销提升代理指标、促销后销量回落标记
 
-## Metrics
+## 指标体系
 
-### Sales Performance
+### 销售表现指标
 
-- Revenue
-- Sales quantity
-- Average selling price
-- Promotion sales share
-- Monthly and quarterly sales trends
-- Category, city, and store-level sales contribution
+- 销售额
+- 销量
+- 平均售价
+- 促销销售占比
+- 月度和季度销售趋势
+- 品类、城市、门店层级的销售贡献
 
-### Promotion Effectiveness
+### 促销有效性指标
 
-- Promotion-period revenue versus non-promotion revenue
-- Promotion-period sales quantity versus non-promotion sales quantity
-- Promotion uplift proxy by product, category, store, city, and promotion type
-- Best and worst promotion combinations
-- Promotion effectiveness ranking
+- 促销期销售额与非促销期销售额对比
+- 促销期销量与非促销期销量对比
+- 按商品、品类、门店、城市、促销类型拆分的促销提升代理指标
+- 最优和最差促销组合
+- 促销有效性排名
 
-### Operational Risk
+### 经营风险指标
 
-- Low-stock rate during promotions
-- Inventory pressure proxy
-- Post-promotion sales decline
-- Products with high promotion dependency
-- Stores with high promotion exposure but weak sales improvement
+- 促销期间低库存率
+- 库存压力代理指标
+- 促销后销量回落
+- 高促销依赖商品
+- 高促销曝光但销售提升弱的门店
 
-## Technical Architecture
+## 技术架构
 
-The project pipeline is:
+项目处理链路如下：
 
 ```text
-Kaggle raw CSV files
-  -> PySpark cleaning and joining
-  -> curated wide table and Tableau-ready summary tables
-  -> Python exploratory analysis
-  -> Tableau dashboard
-  -> README, findings, and resume-ready project summary
+Kaggle 原始 CSV 数据
+  -> PySpark 数据清洗、关联与指标加工
+  -> 可分析宽表和 Tableau 汇总表
+  -> Python 探索性分析
+  -> Tableau 经营看板
+  -> README、分析结论与简历项目描述
 ```
 
-PySpark will be used for:
+PySpark 负责：
 
-- Loading raw CSV data
-- Standardizing column names and data types
-- Handling missing values
-- Removing duplicate records
-- Joining sales, product, store, and promotion data
-- Creating date features
-- Building promotion flags and derived metrics
-- Exporting processed CSV or Parquet outputs
+- 读取原始 CSV 数据
+- 统一字段命名和数据类型
+- 处理缺失值
+- 去除重复记录
+- 关联销售表、商品表、门店表和促销相关字段
+- 构建日期特征
+- 构建促销标记和衍生指标
+- 导出 CSV 或 Parquet 格式的处理结果
 
-Python notebooks will be used for:
+Python Notebook 负责：
 
-- Exploratory data analysis
-- Data quality checks
-- Metric validation
-- Visual checks before Tableau
-- Business insight discovery
+- 探索性数据分析
+- 数据质量检查
+- 指标口径验证
+- 在进入 Tableau 前做初步可视化验证
+- 提炼业务洞察
 
-Tableau will be used for the final dashboard and storytelling layer.
+Tableau 负责最终的可视化表达和业务故事呈现。
 
-## Repository Structure
+## 项目目录结构
 
 ```text
 retail-promotion-analysis/
@@ -139,67 +142,70 @@ retail-promotion-analysis/
   README.md
 ```
 
-Planned file responsibilities:
+计划文件职责：
 
-- `src/spark/clean_retail_sales.py`: PySpark ETL script for loading, cleaning, joining, and exporting curated data
-- `src/utils/data_quality.py`: reusable checks for nulls, duplicates, grain validation, and metric sanity checks
-- `notebooks/promotion_analysis.ipynb`: EDA, metric validation, and insight discovery
-- `tableau/`: Tableau workbook, dashboard screenshots, and a short dashboard design note
-- `docs/metrics_definition.md`: metric formulas and business definitions
-- `README.md`: project overview, business questions, methods, dashboard screenshots, findings, and recommendations
+- `src/spark/clean_retail_sales.py`：PySpark ETL 脚本，负责读取、清洗、关联、指标加工和导出数据
+- `src/utils/data_quality.py`：可复用的数据质量检查函数，包括空值、重复值、主键粒度和指标合理性检查
+- `notebooks/promotion_analysis.ipynb`：探索性分析、指标验证和业务洞察分析
+- `tableau/`：Tableau 工作簿、看板截图和看板设计说明
+- `docs/metrics_definition.md`：指标公式、业务口径和字段说明
+- `README.md`：项目背景、业务问题、分析方法、看板截图、核心发现和业务建议
 
-## Tableau Dashboard Design Requirements
+## Tableau 看板设计要求
 
-The Tableau deliverable must be visually polished enough to serve as a portfolio centerpiece. It should avoid a default chart dump and instead use a clean business dashboard style.
+Tableau 是本项目的展示重点，必须做得足够美观、清晰，能够作为作品集截图放进 README 或简历附件。看板不能只是默认图表堆叠，而要像一份面向业务负责人的经营分析报告。
 
-Dashboard requirements:
+视觉要求：
 
-- Use a restrained, professional palette with clear accent colors for promotion versus non-promotion comparison
-- Use consistent spacing, typography, chart titles, and number formats
-- Put KPI cards at the top only when they support the story
-- Use filters for time range, city or store type, product category, and promotion type
-- Use tooltips to explain metric definitions and highlight business implications
-- Avoid overcrowding; each dashboard page should answer one primary question
-- Include screenshots in the README so the project is visible even without opening Tableau
+- 使用克制、专业的商务配色，推荐以中性色为底，使用 1-2 个强调色区分促销与非促销
+- 全部页面保持统一字体、字号层级、间距、标题风格和数字格式
+- KPI 卡片只展示关键指标，避免把页面做成指标墙
+- 图表标题要直接表达业务含义，而不是只写字段名
+- 图表之间留出足够空白，避免拥挤
+- 使用高亮、排序、参考线或颜色深浅突出最重要的业务结论
+- 筛选器放置要克制，优先使用时间、城市 / 门店类型、商品品类、促销类型
+- Tooltip 需要解释指标口径，并补充业务含义
+- README 中必须放入看板截图，让招聘方不用打开 Tableau 也能看到成果
 
-Recommended Tableau pages:
+推荐看板页面：
 
-1. Business Overview: revenue, sales quantity, promotion sales share, trend, and category/store contribution
-2. Promotion Effectiveness: uplift proxy, promotion type comparison, best and worst promoted products/stores
-3. Product And Store Diagnosis: category and city/store segmentation, low-performing combinations, inventory risk
-4. Business Recommendations: key findings, action priorities, and next promotion strategy
+1. 经营总览：销售额、销量、促销销售占比、趋势、品类和门店贡献
+2. 促销效果：促销提升代理指标、促销类型对比、最优 / 最差促销商品和门店
+3. 商品与门店诊断：品类、城市、门店类型分层，识别低效组合和库存风险
+4. 经营建议：关键发现、行动优先级和下一轮促销策略
 
-## Testing And Verification
+## 测试与验证
 
-Testing will focus on data reliability and reproducibility:
+测试重点是保证数据可靠、指标可信、项目可复现：
 
-- Unit tests for reusable data quality functions
-- Small sample tests for PySpark cleaning logic
-- Grain checks to confirm one row per date, store, and product in the curated table
-- Null and duplicate checks after joins
-- Metric sanity checks, such as non-negative revenue and valid promotion flags
-- Manual verification that Tableau input tables match notebook summary totals
+- 为可复用的数据质量函数编写单元测试
+- 使用小样本数据测试 PySpark 清洗逻辑
+- 检查清洗后的主表是否满足 `date x store_id x product_id` 粒度
+- 检查表关联后是否产生异常空值或重复行
+- 检查销售额非负、促销标记合法、日期范围合理等指标口径
+- 手动核对 Tableau 输入表与 Notebook 汇总结果是否一致
 
-## Final Deliverables
+## 最终交付物
 
-The finished project should include:
+项目完成后应包含：
 
-- Kaggle dataset source link and data dictionary summary
-- PySpark cleaning and metric-building scripts
-- Processed Tableau-ready data outputs
-- Python EDA notebook
-- Tableau workbook or Tableau Public link
-- Dashboard screenshots
-- README with business context, methods, findings, recommendations, and limitations
-- Resume-ready project description in Chinese
+- Kaggle 数据集来源链接和数据字典说明
+- PySpark 数据清洗与指标加工脚本
+- Tableau 可直接连接的处理后数据
+- Python EDA Notebook
+- Tableau 工作簿或 Tableau Public 链接
+- Tableau 看板截图
+- README：包含业务背景、分析问题、方法、关键发现、建议和局限性
+- 中文简历项目描述
 
-## Success Criteria
+## 成功标准
 
-The project is successful if it can demonstrate:
+项目完成后应能证明你具备以下能力：
 
-- Ability to define business questions and metrics
-- Ability to clean and transform data with PySpark
-- Ability to validate data quality and metric logic
-- Ability to derive practical business insights
-- Ability to create a polished Tableau dashboard
-- Ability to communicate findings in a portfolio and interview setting
+- 能从业务问题出发设计分析框架
+- 能建立清晰的指标体系和分析口径
+- 能使用 PySpark 完成数据清洗、表关联和指标加工
+- 能验证数据质量和指标逻辑
+- 能从数据中提炼实际业务洞察
+- 能制作美观、清晰、可展示的 Tableau 看板
+- 能把分析过程和结论讲成适合简历与面试表达的项目经历
