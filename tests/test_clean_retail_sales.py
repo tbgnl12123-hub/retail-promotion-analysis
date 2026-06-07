@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from src.spark.clean_retail_sales import build_curated_sales
+from src.spark.clean_retail_sales import build_curated_sales, build_promotion_summary
 
 
 def test_build_curated_sales_creates_expected_fields(spark):
@@ -60,3 +60,27 @@ def test_build_curated_sales_flags_promo_and_low_stock(spark):
     assert promo_flags[("2019-01-01", 100)] is True
     assert promo_flags[("2019-01-02", 100)] is False
     assert low_stock_flags[("2019-01-03", 100)] is True
+
+
+def test_build_promotion_summary_groups_by_category_and_promo_type(spark):
+    fixture_dir = Path("tests/fixtures/raw")
+    curated = build_curated_sales(
+        spark=spark,
+        sales_path=str(fixture_dir / "sales_sample.csv"),
+        product_path=str(fixture_dir / "product_hierarchy_sample.csv"),
+        store_path=str(fixture_dir / "store_cities_sample.csv"),
+    )
+
+    summary = build_promotion_summary(curated)
+
+    assert {
+        "category",
+        "promo_type",
+        "promo_days",
+        "total_days",
+        "total_revenue",
+        "total_sales_qty",
+        "avg_daily_revenue",
+        "low_stock_days",
+    }.issubset(set(summary.columns))
+    assert summary.count() >= 2

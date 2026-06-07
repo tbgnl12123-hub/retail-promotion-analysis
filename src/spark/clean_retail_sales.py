@@ -91,11 +91,33 @@ def build_curated_sales(
     )
 
 
+def build_promotion_summary(curated_df: DataFrame) -> DataFrame:
+    return (
+        curated_df.groupBy("category", "promo_type")
+        .agg(
+            F.sum(F.when(F.col("is_promo"), F.lit(1)).otherwise(F.lit(0))).alias("promo_days"),
+            F.count(F.lit(1)).alias("total_days"),
+            F.sum("revenue").alias("total_revenue"),
+            F.sum("sales_qty").alias("total_sales_qty"),
+            F.avg("revenue").alias("avg_daily_revenue"),
+            F.sum(F.when(F.col("is_low_stock"), F.lit(1)).otherwise(F.lit(0))).alias("low_stock_days"),
+        )
+        .withColumn("promo_day_share", F.col("promo_days") / F.col("total_days"))
+        .orderBy(F.desc("total_revenue"))
+    )
+
+
 def write_outputs(df: DataFrame, output_dir: str) -> None:
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
+
+    promotion_summary = build_promotion_summary(df)
+
     df.write.mode("overwrite").parquet(str(output_path / "curated_sales_parquet"))
     df.coalesce(1).write.mode("overwrite").option("header", True).csv(str(output_path / "tableau_ready_sales_csv"))
+    promotion_summary.coalesce(1).write.mode("overwrite").option("header", True).csv(
+        str(output_path / "tableau_promotion_summary_csv")
+    )
 
 
 def parse_args() -> argparse.Namespace:
