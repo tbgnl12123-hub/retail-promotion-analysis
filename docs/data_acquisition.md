@@ -36,6 +36,22 @@ data/raw/retail_sales_data/product_hierarchy.csv
 data/raw/retail_sales_data/store_cities.csv
 ```
 
+部分浏览器下载并解压后，`sales.csv` 可能会变成嵌套目录：
+
+```text
+archive-3/sales.csv/sales.csv
+```
+
+这种情况下，把内部的 `sales.csv` 复制到标准目录即可：
+
+```bash
+cp archive-3/sales.csv/sales.csv data/raw/retail_sales_data/sales.csv
+cp archive-3/product_hierarchy.csv data/raw/retail_sales_data/product_hierarchy.csv
+cp archive-3/store_cities.csv data/raw/retail_sales_data/store_cities.csv
+```
+
+也可以在运行清洗脚本时通过 `--sales-path` 显式传入内部文件路径。
+
 ## 数据提交规则
 
 `data/raw/` 与 `data/processed/` 中的大文件不提交到 Git。仓库通过脚本、文档和样例数据保证项目可复现。

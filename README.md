@@ -34,6 +34,10 @@ Kaggle CSV -> PySpark 清洗与指标加工 -> Python EDA -> Tableau 看板 -> �
 
 Tableau 看板按 4 个页面规划，截图将在手动导出后保存到 `tableau/screenshots/`。交付说明见 `tableau/README.md`。
 
+已生成 EDA 辅助图：
+
+- 月度促销趋势：`tableau/screenshots/monthly_promotion_trend.png`
+
 计划截图路径：
 
 - 经营总览：`tableau/screenshots/business_overview.png`
@@ -41,11 +45,12 @@ Tableau 看板按 4 个页面规划，截图将在手动导出后保存到 `tabl
 - 商品与门店诊断：`tableau/screenshots/product_store_diagnosis.png`
 - 经营建议：`tableau/screenshots/business_recommendations.png`
 
-## 核心发现
+## 关键结果
 
-1. 促销销售占比可以反映业务对促销的依赖程度，需结合品类和门店拆分判断。
-2. 不同促销类型在不同商品品类上的效果差异明显，适合优先保留高提升组合。
-3. 部分促销场景可能伴随低库存风险，说明促销计划需要和备货策略联动。
+1. 全量清洗后得到 19,454,838 条 `date x store_id x product_id` 粒度销售记录，总销售额约 37,700,236.56。
+2. 基于促销区间和折扣证据识别促销记录，促销销售额占比约 26.08%，避免把仅有促销类型标签的记录误判为促销。
+3. `H01 - PR05`、`H00 - PR03`、`H00 - PR10` 等组合进入促销销售额排名前列，可作为 Tableau 促销效果页面的重点分析对象。
+4. 低库存天数在高销售品类中较集中，促销效果分析需要同步观察库存风险，避免把缺货造成的销售损失误判为促销无效。
 
 ## 业务建议
 
@@ -60,6 +65,7 @@ Tableau 看板按 4 个页面规划，截图将在手动导出后保存到 `tabl
 ## 复现方式
 
 先按 `docs/data_acquisition.md` 下载并解压 Kaggle 数据到 `data/raw/retail_sales_data/`。
+如果下载后出现 `archive-3/sales.csv/sales.csv` 这类嵌套路径，请把内部 `sales.csv` 复制到 `data/raw/retail_sales_data/sales.csv`。
 
 ```bash
 python -m pip install -r requirements.txt

@@ -1,0 +1,3 @@
+product_id,product_length,product_depth,product_width,cluster_id,hierarchy1_id,hierarchy2_id,hierarchy3_id,hierarchy4_id,hierarchy5_id
+P0001,5.0,20.0,12.0,,H00,H0004,H000401,H00040105,H0004010534
+P0002,13.5,22.0,20.0,cluster_5,H01,H0105,H010501,H01050100,H0105010006
