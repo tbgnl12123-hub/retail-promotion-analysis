@@ -2,7 +2,19 @@
 
 ## 数据连接
 
-Tableau 连接以下处理后数据：
+推荐优先连接轻量聚合数据：
+
+```text
+tableau/data/kpi_summary.csv
+tableau/data/monthly_trend.csv
+tableau/data/promotion_effectiveness.csv
+tableau/data/category_store_diagnosis.csv
+tableau/data/recommendation_matrix.csv
+```
+
+这些文件适合快速搭建作品集看板，也可以提交到 Git。
+
+如果需要明细钻取，再连接以下 Spark 处理后数据：
 
 ```text
 data/processed/tableau_ready_sales_csv/part-*.csv
@@ -19,6 +31,14 @@ Spark 导出的 `part-*.csv` 文件名每次可能不同，在 Tableau 中连接
 2. 促销效果
 3. 商品与门店诊断
 4. 经营建议
+
+详细搭建步骤见：
+
+```text
+tableau/dashboard_build_guide.md
+tableau/calculated_fields.md
+tableau/style_guide.md
+```
 
 ## 截图要求
 

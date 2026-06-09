@@ -32,7 +32,21 @@ Kaggle CSV -> PySpark 清洗与指标加工 -> Python EDA -> Tableau 看板 -> �
 
 ## Tableau 看板
 
-Tableau 看板按 4 个页面规划，截图将在手动导出后保存到 `tableau/screenshots/`。交付说明见 `tableau/README.md`。
+Tableau 看板按 4 个页面规划：经营总览、促销效果、商品与门店诊断、经营建议。交付说明见 `tableau/README.md`。
+
+已生成 Tableau 轻量聚合数据源：
+
+- KPI 汇总：`tableau/data/kpi_summary.csv`
+- 月度趋势：`tableau/data/monthly_trend.csv`
+- 促销效果：`tableau/data/promotion_effectiveness.csv`
+- 商品与门店诊断：`tableau/data/category_store_diagnosis.csv`
+- 经营建议：`tableau/data/recommendation_matrix.csv`
+
+搭建指南：
+
+- 四页看板搭建：`tableau/dashboard_build_guide.md`
+- 计算字段：`tableau/calculated_fields.md`
+- 视觉规范：`tableau/style_guide.md`
 
 已生成 EDA 辅助图：
 
