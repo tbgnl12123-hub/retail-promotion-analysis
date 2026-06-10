@@ -32,6 +32,13 @@ Spark 导出的 `part-*.csv` 文件名每次可能不同，在 Tableau 中连接
 3. 商品与门店诊断
 4. 经营建议
 
+最终 Tableau 看板建议具备以下互动能力：
+
+- 顶部筛选器：按月份 / 品类 / 门店类型 / 促销状态 / 推荐动作筛选。
+- 点击联动：点击趋势图、热力图、矩阵或气泡后，同页辅助图表跟随过滤。
+- Tooltip 解释：展示销售额、销量、低库存率、促销状态，并解释促销判断口径。
+- 建议闭环：在“经营建议”页点选组合后，能看到对应 `recommended_action` 和 `priority_score`。
+
 详细搭建步骤见：
 
 ```text
@@ -42,7 +49,7 @@ tableau/style_guide.md
 
 ## 截图要求
 
-完成 Tableau 工作簿后，将核心页面截图保存到：
+本项目已提供一组 1366 x 768 的看板预览图，可作为 Tableau 搭建参考，也可先放入作品集文档展示最终效果：
 
 ```text
 tableau/screenshots/business_overview.png
@@ -50,6 +57,14 @@ tableau/screenshots/promotion_effectiveness.png
 tableau/screenshots/product_store_diagnosis.png
 tableau/screenshots/business_recommendations.png
 ```
+
+预览图由以下命令生成：
+
+```bash
+conda run -n retail-promo python src/tableau/render_dashboard_mockups.py
+```
+
+正式完成 Tableau 工作簿后，建议使用同名文件覆盖这些截图，保持 README、作品集文档和 Tableau 看板一致。
 
 ## 发布建议
 
