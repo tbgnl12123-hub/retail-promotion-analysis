@@ -45,7 +45,24 @@ Spark 导出的 `part-*.csv` 文件名每次可能不同，在 Tableau 中连接
 tableau/dashboard_build_guide.md
 tableau/calculated_fields.md
 tableau/style_guide.md
+tableau/tableau_public_publish_checklist.md
 ```
+
+## 交互预览
+
+如果 Tableau Public UI 卡顿，或发布前需要先向面试官展示交互设计，可以打开：
+
+```text
+tableau/interactive_preview.html
+```
+
+该文件由以下命令生成：
+
+```bash
+python src/tableau/render_interactive_preview.py
+```
+
+它使用同一组 `tableau/data/*.csv` 聚合数据，包含页面切换、全局筛选器、点击联动和 Tooltip。正式发布 Tableau Public 时，以该预览页作为四页看板的交互参照。
 
 ## 截图要求
 

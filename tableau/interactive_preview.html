@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新零售促销分析 - Tableau 交互预览</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e0ea;
+      --blue: #2563eb;
+      --teal: #0f9f8f;
+      --slate: #64748b;
+      --orange: #f97316;
+      --green: #18a058;
+      --shadow: 0 16px 38px rgba(23, 32, 51, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .shell { max-width: 1360px; margin: 0 auto; padding: 22px 28px 34px; }
+    header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 25px; letter-spacing: 0; }
+    .sub { margin-top: 7px; color: var(--muted); font-size: 13px; }
+    .badge { padding: 7px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+    button, select {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 6px;
+      min-height: 34px;
+      padding: 0 11px;
+      font: inherit;
+      font-size: 13px;
+    }
+    button { cursor: pointer; }
+    button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .filters label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      min-width: 0;
+    }
+    .kpi { grid-column: span 3; min-height: 112px; position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 0; width: 5px; height: 100%; background: var(--accent, var(--blue)); }
+    .kpi .label { color: var(--muted); font-size: 12px; margin-bottom: 12px; padding-left: 5px; }
+    .kpi .value { font-weight: 750; font-size: 26px; padding-left: 5px; }
+    .kpi .note { color: var(--muted); font-size: 11px; margin-top: 11px; padding-left: 5px; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    .title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+    svg { width: 100%; height: 330px; display: block; }
+    .short svg { height: 250px; }
+    .axis { stroke: var(--line); stroke-width: 1; }
+    .tick { fill: var(--muted); font-size: 10px; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #101828;
+      color: #fff;
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translate(-50%, -120%);
+      transition: opacity .12s ease;
+      z-index: 10;
+      max-width: 260px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; }
+    th { color: var(--muted); font-weight: 650; background: #f8fafc; }
+    tr:hover td { background: #f9fbff; }
+    .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-size: 11px; background: #edf7f5; color: #08776d; }
+    .note-card { border-left: 5px solid var(--teal); color: var(--muted); line-height: 1.7; }
+    @media (max-width: 900px) {
+      .shell { padding: 18px; }
+      header { display: block; }
+      .kpi, .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+      svg { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>新零售促销有效性与经营优化分析</h1>
+        <div class="sub">Tableau Public 搭建前的交互预览：筛选、点击联动、Tooltip 与建议闭环均按最终看板设计。</div>
+      </div>
+      <div class="badge">数据：PySpark 清洗后的聚合 CSV · 19,454,838 行原始销售记录</div>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="overview" class="active">经营总览</button>
+      <button data-tab="promotion">促销效果</button>
+      <button data-tab="diagnosis">商品与门店诊断</button>
+      <button data-tab="recommendation">经营建议</button>
+    </nav>
+
+    <section class="filters">
+      <label>促销状态<select id="promoStatus"><option value="all">全部</option><option value="True">促销</option><option value="False">非促销</option></select></label>
+      <label>品类<select id="category"></select></label>
+      <label>促销类型<select id="promoType"></select></label>
+      <label>门店类型<select id="storeType"></select></label>
+      <label>建议动作<select id="action"></select></label>
+    </section>
+
+    <main id="app"></main>
+  </div>
+  <div id="tip" class="tooltip"></div>
+
+  <script>
+    const DATA = {"kpi": {"total_rows": 19454838.0, "total_revenue": 37700236.561000004, "total_sales_qty": 7966606.822, "promotion_revenue": "9833175.31", "promotion_revenue_share": 0.2608252946659806, "low_stock_days": "10720755", "low_stock_rate": 0.5510585593156828, "avg_selling_price": "4.73228281542523"}, "monthly": [{"month_start": "2017-01-01", "is_promo": "False", "rows": 354188.0, "revenue": 562051.73, "sales_qty": 196876.339, "avg_selling_price": 2.8548465135772356, "low_stock_days": 204470.0, "low_stock_rate": 0.5772922854529233}, {"month_start": "2017-01-01", "is_promo": "True", "rows": 42164.0, "revenue": 302000.21, "sales_qty": 30873.245, "avg_selling_price": 9.781939345864034, "low_stock_days": 24895.0, "low_stock_rate": 0.5904325965278436}, {"month_start": "2017-02-01", "is_promo": "False", "rows": 332894.0, "revenue": 667292.612, "sales_qty": 274001.529, "avg_selling_price": 2.4353609063254535, "low_stock_days": 192883.0, "low_stock_rate": 0.5794126658936478}, {"month_start": "2017-02-01", "is_promo": "True", "rows": 41021.0, "revenue": 90472.96, "sales_qty": 17117.525, "avg_selling_price": 5.285399612385552, "low_stock_days": 22260.0, "low_stock_rate": 0.5426488871553594}, {"month_start": "2017-03-01", "is_promo": "False", "rows": 371216.0, "revenue": 575054.74, "sales_qty": 211134.429, "avg_selling_price": 2.723642670329243, "low_stock_days": 211148.0, "low_stock_rate": 0.5688009137537176}, {"month_start": "2017-03-01", "is_promo": "True", "rows": 50262.0, "revenue": 117811.08, "sales_qty": 21210.0, "avg_selling_price": 5.554506364922206, "low_stock_days": 32871.0, "low_stock_rate": 0.6539930762802912}, {"month_start": "2017-04-01", "is_promo": "False", "rows": 356629.0, "revenue": 632371.441, "sales_qty": 228734.274, "avg_selling_price": 2.764655379105975, "low_stock_days": 207289.0, "low_stock_rate": 0.5812454960196731}, {"month_start": "2017-04-01", "is_promo": "True", "rows": 59806.0, "revenue": 147770.74, "sales_qty": 32788.0, "avg_selling_price": 4.506854336952543, "low_stock_days": 36489.0, "low_stock_rate": 0.6101227301608534}, {"month_start": "2017-05-01", "is_promo": "False", "rows": 382535.0, "revenue": 583251.159, "sales_qty": 188273.63799999998, "avg_selling_price": 3.0978907360360246, "low_stock_days": 221283.0, "low_stock_rate": 0.5784647156469342}, {"month_start": "2017-05-01", "is_promo": "True", "rows": 56936.0, "revenue": 183612.59, "sales_qty": 25764.206, "avg_selling_price": 7.1266543203388455, "low_stock_days": 37656.0, "low_stock_rate": 0.6613741745117325}, {"month_start": "2017-06-01", "is_promo": "False", "rows": 389920.0, "revenue": 613100.48, "sales_qty": 172364.68899999998, "avg_selling_price": 3.5569958299289484, "low_stock_days": 227299.0, "low_stock_rate": 0.5829375256462864}, {"month_start": "2017-06-01", "is_promo": "True", "rows": 50271.0, "revenue": 173000.6, "sales_qty": 35660.179, "avg_selling_price": 4.8513665621252215, "low_stock_days": 26990.0, "low_stock_rate": 0.5368900558970381}, {"month_start": "2017-07-01", "is_promo": "False", "rows": 422016.0, "revenue": 743077.61, "sales_qty": 206610.857, "avg_selling_price": 3.5965080479773626, "low_stock_days": 244428.0, "low_stock_rate": 0.5791913102820746}, {"month_start": "2017-07-01", "is_promo": "True", "rows": 42279.0, "revenue": 104296.7, "sales_qty": 21044.0, "avg_selling_price": 4.9561252613571565, "low_stock_days": 25011.0, "low_stock_rate": 0.5915702831192791}, {"month_start": "2017-08-01", "is_promo": "False", "rows": 428478.0, "revenue": 726785.9199999999, "sales_qty": 211680.442, "avg_selling_price": 3.4334108202589633, "low_stock_days": 244599.0, "low_stock_rate": 0.5708554464873342}, {"month_start": "2017-08-01", "is_promo": "True", "rows": 56158.0, "revenue": 130945.76, "sales_qty": 27472.0, "avg_selling_price": 4.766517181129878, "low_stock_days": 33196.0, "low_stock_rate": 0.5911179173047473}, {"month_start": "2017-09-01", "is_promo": "False", "rows": 410979.0, "revenue": 628491.81, "sales_qty": 181778.537, "avg_selling_price": 3.4574588417993484, "low_stock_days": 235756.0, "low_stock_rate": 0.5736448820985988}, {"month_start": "2017-09-01", "is_promo": "True", "rows": 56152.0, "revenue": 216664.13, "sales_qty": 42655.0, "avg_selling_price": 5.079454460203962, "low_stock_days": 29251.0, "low_stock_rate": 0.5209253454908107}, {"month_start": "2017-10-01", "is_promo": "False", "rows": 430949.0, "revenue": 620010.97, "sales_qty": 179134.055, "avg_selling_price": 3.461156339033357, "low_stock_days": 240028.0, "low_stock_rate": 0.5569754193651685}, {"month_start": "2017-10-01", "is_promo": "True", "rows": 53180.0, "revenue": 187612.90999999997, "sales_qty": 35878.905, "avg_selling_price": 5.229058969330307, "low_stock_days": 28159.0, "low_stock_rate": 0.5295035727717187}, {"month_start": "2017-11-01", "is_promo": "False", "rows": 432999.0, "revenue": 622842.86, "sales_qty": 171045.07200000001, "avg_selling_price": 3.6413961110788384, "low_stock_days": 237543.0, "low_stock_rate": 0.5485994193981972}, {"month_start": "2017-11-01", "is_promo": "True", "rows": 49210.0, "revenue": 85461.18000000001, "sales_qty": 19881.0, "avg_selling_price": 4.298635883506866, "low_stock_days": 29761.0, "low_stock_rate": 0.6047754521438732}, {"month_start": "2017-12-01", "is_promo": "False", "rows": 449642.0, "revenue": 713363.66, "sales_qty": 221905.738, "avg_selling_price": 3.214714799308164, "low_stock_days": 251164.0, "low_stock_rate": 0.5585866089021932}, {"month_start": "2017-12-01", "is_promo": "True", "rows": 56115.0, "revenue": 189750.09999999998, "sales_qty": 35970.0, "avg_selling_price": 5.275232137892687, "low_stock_days": 30200.0, "low_stock_rate": 0.5381805221420297}, {"month_start": "2018-01-01", "is_promo": "False", "rows": 460836.0, "revenue": 665992.51, "sales_qty": 192178.36599999998, "avg_selling_price": 3.465491584000668, "low_stock_days": 260008.0, "low_stock_rate": 0.5642093933633657}, {"month_start": "2018-01-01", "is_promo": "True", "rows": 49780.0, "revenue": 208336.50999999998, "sales_qty": 21009.0, "avg_selling_price": 9.916536246370603, "low_stock_days": 32366.0, "low_stock_rate": 0.6501807955002009}, {"month_start": "2018-02-01", "is_promo": "False", "rows": 429287.0, "revenue": 656994.14, "sales_qty": 182146.665, "avg_selling_price": 3.606951244482022, "low_stock_days": 244878.0, "low_stock_rate": 0.5704295727566873}, {"month_start": "2018-02-01", "is_promo": "True", "rows": 42267.0, "revenue": 129902.12, "sales_qty": 19107.0, "avg_selling_price": 6.798666457319307, "low_stock_days": 25771.0, "low_stock_rate": 0.6097191662526321}, {"month_start": "2018-03-01", "is_promo": "False", "rows": 472213.0, "revenue": 715327.2999999999, "sales_qty": 199956.333, "avg_selling_price": 3.5774175754663387, "low_stock_days": 269912.0, "low_stock_rate": 0.57158951574819}, {"month_start": "2018-03-01", "is_promo": "True", "rows": 59916.0, "revenue": 172673.91, "sales_qty": 27349.0, "avg_selling_price": 6.313719331602618, "low_stock_days": 37862.0, "low_stock_rate": 0.6319180185593164}, {"month_start": "2018-04-01", "is_promo": "False", "rows": 459449.0, "revenue": 714611.9, "sales_qty": 199955.348, "avg_selling_price": 3.573857399402991, "low_stock_days": 260150.0, "low_stock_rate": 0.5662217134001816}, {"month_start": "2018-04-01", "is_promo": "True", "rows": 78273.0, "revenue": 253255.96000000002, "sales_qty": 34194.0, "avg_selling_price": 7.406444405451249, "low_stock_days": 48133.0, "low_stock_rate": 0.6149374624710947}, {"month_start": "2018-05-01", "is_promo": "False", "rows": 492777.0, "revenue": 768541.3, "sales_qty": 194445.585, "avg_selling_price": 3.9524749301970528, "low_stock_days": 278667.0, "low_stock_rate": 0.5655032600953372}, {"month_start": "2018-05-01", "is_promo": "True", "rows": 88988.0, "revenue": 603683.81, "sales_qty": 79009.315, "avg_selling_price": 7.6406662935882945, "low_stock_days": 52860.0, "low_stock_rate": 0.5940126758664089}, {"month_start": "2018-06-01", "is_promo": "False", "rows": 516811.0, "revenue": 790177.5800000001, "sales_qty": 191704.634, "avg_selling_price": 4.121849135895172, "low_stock_days": 296021.0, "low_stock_rate": 0.5727838610246299}, {"month_start": "2018-06-01", "is_promo": "True", "rows": 69385.0, "revenue": 282608.02, "sales_qty": 51778.314, "avg_selling_price": 5.4580382822044, "low_stock_days": 39311.0, "low_stock_rate": 0.5665633782517835}, {"month_start": "2018-07-01", "is_promo": "False", "rows": 549716.0, "revenue": 928731.77, "sales_qty": 232503.739, "avg_selling_price": 3.994481009184975, "low_stock_days": 317894.0, "low_stock_rate": 0.5782876976475125}, {"month_start": "2018-07-01", "is_promo": "True", "rows": 65578.0, "revenue": 219572.74, "sales_qty": 43487.0, "avg_selling_price": 5.0491581392140175, "low_stock_days": 37521.0, "low_stock_rate": 0.5721583457866968}, {"month_start": "2018-08-01", "is_promo": "False", "rows": 521849.0, "revenue": 918932.74, "sales_qty": 233077.338, "avg_selling_price": 3.942608697547421, "low_stock_days": 301727.0, "low_stock_rate": 0.5781883265082428}, {"month_start": "2018-08-01", "is_promo": "True", "rows": 82109.0, "revenue": 262921.9, "sales_qty": 45656.0, "avg_selling_price": 5.758758980199755, "low_stock_days": 52411.0, "low_stock_rate": 0.6383100512733074}, {"month_start": "2018-09-01", "is_promo": "False", "rows": 518573.0, "revenue": 924064.72, "sales_qty": 224988.256, "avg_selling_price": 4.107168687062493, "low_stock_days": 306727.0, "low_stock_rate": 0.5914827806306923}, {"month_start": "2018-09-01", "is_promo": "True", "rows": 65382.0, "revenue": 332749.12, "sales_qty": 34788.0, "avg_selling_price": 9.565054616534438, "low_stock_days": 36373.0, "low_stock_rate": 0.556315193784222}, {"month_start": "2018-10-01", "is_promo": "False", "rows": 532442.0, "revenue": 893604.38, "sales_qty": 213260.789, "avg_selling_price": 4.190195413747626, "low_stock_days": 311634.0, "low_stock_rate": 0.585291919119829}, {"month_start": "2018-10-01", "is_promo": "True", "rows": 63847.0, "revenue": 369763.32, "sales_qty": 35818.373999999996, "avg_selling_price": 10.323286031912003, "low_stock_days": 38176.0, "low_stock_rate": 0.5979294250317164}, {"month_start": "2018-11-01", "is_promo": "False", "rows": 511000.0, "revenue": 868838.18, "sales_qty": 177016.43, "avg_selling_price": 4.908234676295303, "low_stock_days": 298421.0, "low_stock_rate": 0.5839941291585127}, {"month_start": "2018-11-01", "is_promo": "True", "rows": 60242.0, "revenue": 159129.07, "sales_qty": 23148.0, "avg_selling_price": 6.8744198202868505, "low_stock_days": 36262.0, "low_stock_rate": 0.6019388466518376}, {"month_start": "2018-12-01", "is_promo": "False", "rows": 506236.0, "revenue": 955364.96, "sales_qty": 201378.996, "avg_selling_price": 4.744114227285153, "low_stock_days": 296706.0, "low_stock_rate": 0.5861021341824761}, {"month_start": "2018-12-01", "is_promo": "True", "rows": 90989.0, "revenue": 353542.95, "sales_qty": 40894.256, "avg_selling_price": 8.645296053313698, "low_stock_days": 51476.0, "low_stock_rate": 0.565738715668927}, {"month_start": "2019-01-01", "is_promo": "False", "rows": 512827.0, "revenue": 813782.51, "sales_qty": 165187.234, "avg_selling_price": 4.926424943951782, "low_stock_days": 300750.0, "low_stock_rate": 0.586455081343221}, {"month_start": "2019-01-01", "is_promo": "True", "rows": 84731.0, "revenue": 370318.25999999995, "sales_qty": 45278.234, "avg_selling_price": 8.178725786875875, "low_stock_days": 46503.0, "low_stock_rate": 0.5488310063613081}, {"month_start": "2019-02-01", "is_promo": "False", "rows": 455837.0, "revenue": 921048.29, "sales_qty": 170887.548, "avg_selling_price": 5.389791712617938, "low_stock_days": 273234.0, "low_stock_rate": 0.5994116317894335}, {"month_start": "2019-02-01", "is_promo": "True", "rows": 87394.0, "revenue": 316066.95, "sales_qty": 48308.84, "avg_selling_price": 6.542631741933775, "low_stock_days": 48737.0, "low_stock_rate": 0.5576698629196513}, {"month_start": "2019-03-01", "is_promo": "False", "rows": 497245.0, "revenue": 932197.3099999999, "sales_qty": 187800.187, "avg_selling_price": 4.963772000929903, "low_stock_days": 291660.0, "low_stock_rate": 0.5865519009743688}, {"month_start": "2019-03-01", "is_promo": "True", "rows": 112349.0, "revenue": 346794.58999999997, "sales_qty": 33780.0, "avg_selling_price": 10.266269686204854, "low_stock_days": 73524.0, "low_stock_rate": 0.6544250505122431}, {"month_start": "2019-04-01", "is_promo": "False", "rows": 489292.0, "revenue": 875696.74, "sales_qty": 172793.60499999998, "avg_selling_price": 5.067877020101526, "low_stock_days": 291532.0, "low_stock_rate": 0.5958241704340148}, {"month_start": "2019-04-01", "is_promo": "True", "rows": 108006.0, "revenue": 369371.63, "sales_qty": 35762.0, "avg_selling_price": 10.328606621553604, "low_stock_days": 72104.0, "low_stock_rate": 0.667592541155121}, {"month_start": "2019-05-01", "is_promo": "False", "rows": 512065.0, "revenue": 872635.7, "sales_qty": 156395.309, "avg_selling_price": 5.579679503046987, "low_stock_days": 304725.0, "low_stock_rate": 0.5950904670305528}, {"month_start": "2019-05-01", "is_promo": "True", "rows": 113963.0, "revenue": 412041.27999999997, "sales_qty": 46868.724, "avg_selling_price": 8.79139103509624, "low_stock_days": 75018.0, "low_stock_rate": 0.6582662794064741}, {"month_start": "2019-06-01", "is_promo": "False", "rows": 517211.0, "revenue": 1024132.2, "sales_qty": 163914.12099999998, "avg_selling_price": 6.247980306711952, "low_stock_days": 317817.0, "low_stock_rate": 0.6144822905932008}, {"month_start": "2019-06-01", "is_promo": "True", "rows": 102827.0, "revenue": 510641.1, "sales_qty": 64180.0, "avg_selling_price": 7.956389841071985, "low_stock_days": 64048.0, "low_stock_rate": 0.6228714248203293}, {"month_start": "2019-07-01", "is_promo": "False", "rows": 521773.0, "revenue": 946955.02, "sales_qty": 157996.33299999998, "avg_selling_price": 5.993525305425918, "low_stock_days": 326909.0, "low_stock_rate": 0.6265349107753755}, {"month_start": "2019-07-01", "is_promo": "True", "rows": 115279.0, "revenue": 586998.32, "sales_qty": 81422.0, "avg_selling_price": 7.209333104075065, "low_stock_days": 68243.0, "low_stock_rate": 0.5919811934524067}, {"month_start": "2019-08-01", "is_promo": "False", "rows": 531791.0, "revenue": 2002920.5890000002, "sales_qty": 213580.713, "avg_selling_price": 9.377815818978, "low_stock_days": 332121.0, "low_stock_rate": 0.6245329462138322}, {"month_start": "2019-08-01", "is_promo": "True", "rows": 106787.0, "revenue": 616212.0499999999, "sales_qty": 73550.0, "avg_selling_price": 8.378138001359618, "low_stock_days": 63082.0, "low_stock_rate": 0.590727335724386}, {"month_start": "2019-09-01", "is_promo": "False", "rows": 502146.0, "revenue": 1038441.16, "sales_qty": 176105.815, "avg_selling_price": 5.8966886471068545, "low_stock_days": 314087.0, "low_stock_rate": 0.6254893994973574}, {"month_start": "2019-09-01", "is_promo": "True", "rows": 106462.0, "revenue": 482341.44, "sales_qty": 50445.0, "avg_selling_price": 9.561729408266428, "low_stock_days": 66519.0, "low_stock_rate": 0.6248144877984633}, {"month_start": "2019-10-01", "is_promo": "False", "rows": 511948.0, "revenue": 950375.26, "sales_qty": 156850.31900000002, "avg_selling_price": 6.059122264201451, "low_stock_days": 321025.0, "low_stock_rate": 0.6270656394790096}, {"month_start": "2019-10-01", "is_promo": "True", "rows": 110199.0, "revenue": 544851.3, "sales_qty": 76796.443, "avg_selling_price": 7.094746562676087, "low_stock_days": 63221.0, "low_stock_rate": 0.5736984909118957}, {"month_start": "2019-11-01", "is_promo": "False", "rows": 502278.0, "revenue": 0.0, "sales_qty": 0.0, "avg_selling_price": "", "low_stock_days": 0.0, "low_stock_rate": 0.0}, {"month_start": "2019-11-01", "is_promo": "True", "rows": 105565.0, "revenue": 0.0, "sales_qty": 0.0, "avg_selling_price": "", "low_stock_days": 0.0, "low_stock_rate": 0.0}, {"month_start": "2019-12-01", "is_promo": "False", "rows": 464888.0, "revenue": 0.0, "sales_qty": 0.0, "avg_selling_price": "", "low_stock_days": 0.0, "low_stock_rate": 0.0}, {"month_start": "2019-12-01", "is_promo": "True", "rows": 118031.0, "revenue": 0.0, "sales_qty": 0.0, "avg_selling_price": "", "low_stock_days": 0.0, "low_stock_rate": 0.0}], "promotion": [{"category": "H00", "promo_type": "none", "rows": 8169843.0, "revenue": 15660015.092, "sales_qty": 5218424.011, "avg_daily_revenue": 1.9168073477054577, "avg_selling_price": 3.000908906403543, "low_stock_days": 3571464.0, "low_stock_rate": 0.4371520970476422}, {"category": "H01", "promo_type": "none", "rows": 4540996.0, "revenue": 7692024.639, "sales_qty": 580031.0, "avg_daily_revenue": 1.6939069400193263, "avg_selling_price": 13.261402647444706, "low_stock_days": 3030655.0, "low_stock_rate": 0.6673987380742022}, {"category": "H03", "promo_type": "none", "rows": 4005192.0, "revenue": 4107124.95, "sales_qty": 737300.0, "avg_daily_revenue": 1.025450203136329, "avg_selling_price": 5.570493625389936, "low_stock_days": 2613727.0, "low_stock_rate": 0.6525846950658046}, {"category": "H01", "promo_type": "PR05", "rows": 587088.0, "revenue": 1761507.96, "sales_qty": 179432.0, "avg_daily_revenue": 3.0004155424740415, "avg_selling_price": 9.817133844576219, "low_stock_days": 350243.0, "low_stock_rate": 0.5965766631237566}, {"category": "H00", "promo_type": "PR03", "rows": 125939.0, "revenue": 1197796.86, "sales_qty": 231513.074, "avg_daily_revenue": 9.510928782982239, "avg_selling_price": 5.173776319863474, "low_stock_days": 34870.0, "low_stock_rate": 0.27688007686260807}, {"category": "H00", "promo_type": "PR10", "rows": 269626.0, "revenue": 884903.09, "sales_qty": 192757.0, "avg_daily_revenue": 3.2819649811219986, "avg_selling_price": 4.590770192522191, "low_stock_days": 128733.0, "low_stock_rate": 0.4774502458961673}, {"category": "H03", "promo_type": "PR05", "rows": 244941.0, "revenue": 730311.87, "sales_qty": 71859.0, "avg_daily_revenue": 2.981582789324776, "avg_selling_price": 10.163123199599216, "low_stock_days": 146702.0, "low_stock_rate": 0.5989279050873476}, {"category": "H00", "promo_type": "PR05", "rows": 330533.0, "revenue": 592455.26, "sales_qty": 131198.0, "avg_daily_revenue": 1.7924239334650398, "avg_selling_price": 4.515733928870867, "low_stock_days": 194415.0, "low_stock_rate": 0.5881863535562258}, {"category": "H01", "promo_type": "PR10", "rows": 147780.0, "revenue": 588567.49, "sales_qty": 31907.0, "avg_daily_revenue": 3.9827276356746513, "avg_selling_price": 18.446343749020592, "low_stock_days": 98634.0, "low_stock_rate": 0.6674380836378401}, {"category": "H00", "promo_type": "PR16", "rows": 913.0, "revenue": 466346.98, "sales_qty": 17356.0, "avg_daily_revenue": 510.78530120481923, "avg_selling_price": 26.869496427748327, "low_stock_days": 469.0, "low_stock_rate": 0.5136911281489595}, {"category": "H03", "promo_type": "PR03", "rows": 91295.0, "revenue": 430415.07, "sales_qty": 26427.0, "avg_daily_revenue": 4.714552494660167, "avg_selling_price": 16.28694403451016, "low_stock_days": 53711.0, "low_stock_rate": 0.5883235664603758}, {"category": "H01", "promo_type": "PR16", "rows": 878.0, "revenue": 428482.47, "sales_qty": 19908.0, "avg_daily_revenue": 488.0210364464692, "avg_selling_price": 21.52312989752863, "low_stock_days": 474.0, "low_stock_rate": 0.5398633257403189}, {"category": "H02", "promo_type": "none", "rows": 36904.0, "revenue": 407896.57, "sales_qty": 71908.251, "avg_daily_revenue": 11.052909440711034, "avg_selling_price": 5.672458505491949, "low_stock_days": 18649.0, "low_stock_rate": 0.5053381747236072}, {"category": "H00", "promo_type": "PR07", "rows": 89660.0, "revenue": 407409.69, "sales_qty": 127727.0, "avg_daily_revenue": 4.54394033013607, "avg_selling_price": 3.1896912164225264, "low_stock_days": 32993.0, "low_stock_rate": 0.3679790318982824}, {"category": "H00", "promo_type": "PR09", "rows": 46213.0, "revenue": 328639.47, "sales_qty": 56264.0, "avg_daily_revenue": 7.11140739618722, "avg_selling_price": 5.841025700270155, "low_stock_days": 17503.0, "low_stock_rate": 0.3787462402354316}, {"category": "H01", "promo_type": "PR03", "rows": 94860.0, "revenue": 328361.87, "sales_qty": 18859.0, "avg_daily_revenue": 3.461541956567573, "avg_selling_price": 17.41141470915743, "low_stock_days": 73586.0, "low_stock_rate": 0.7757326586548597}, {"category": "H01", "promo_type": "PR06", "rows": 106337.0, "revenue": 317054.8, "sales_qty": 19089.0, "avg_daily_revenue": 2.981603769149026, "avg_selling_price": 16.60929331028341, "low_stock_days": 74627.0, "low_stock_rate": 0.7017971167138437}, {"category": "H00", "promo_type": "PR06", "rows": 120313.0, "revenue": 190349.91, "sales_qty": 47489.0, "avg_daily_revenue": 1.5821225470231812, "avg_selling_price": 4.008294762997747, "low_stock_days": 61399.0, "low_stock_rate": 0.5103272298089151}, {"category": "H00", "promo_type": "PR12", "rows": 40076.0, "revenue": 147333.69, "sales_qty": 48458.0, "avg_daily_revenue": 3.6763571713743888, "avg_selling_price": 3.0404410004540012, "low_stock_days": 11836.0, "low_stock_rate": 0.29533885617327077}, {"category": "H03", "promo_type": "PR01", "rows": 30426.0, "revenue": 139403.9, "sales_qty": 12836.0, "avg_daily_revenue": 4.581736015250115, "avg_selling_price": 10.860384855095045, "low_stock_days": 14460.0, "low_stock_rate": 0.4752514296982844}, {"category": "H01", "promo_type": "PR12", "rows": 45422.0, "revenue": 119336.37, "sales_qty": 9752.0, "avg_daily_revenue": 2.6272812733917483, "avg_selling_price": 12.23711751435603, "low_stock_days": 32481.0, "low_stock_rate": 0.7150940073092334}, {"category": "H01", "promo_type": "PR07", "rows": 27324.0, "revenue": 98061.92, "sales_qty": 2164.0, "avg_daily_revenue": 3.5888566827697264, "avg_selling_price": 45.3151201478743, "low_stock_days": 15940.0, "low_stock_rate": 0.5833699311960181}, {"category": "H03", "promo_type": "PR10", "rows": 40353.0, "revenue": 97618.31999999999, "sales_qty": 13814.0, "avg_daily_revenue": 2.419109359898892, "avg_selling_price": 7.0666222672650925, "low_stock_days": 19389.0, "low_stock_rate": 0.4804847223254777}, {"category": "H00", "promo_type": "PR17", "rows": 27841.0, "revenue": 85351.27, "sales_qty": 21758.0, "avg_daily_revenue": 3.0656682590424196, "avg_selling_price": 3.9227534699880504, "low_stock_days": 6788.0, "low_stock_rate": 0.2438130814266729}, {"category": "H01", "promo_type": "PR17", "rows": 42601.0, "revenue": 71458.81, "sales_qty": 4695.0, "avg_daily_revenue": 1.6773974789324193, "avg_selling_price": 15.220193823216187, "low_stock_days": 32706.0, "low_stock_rate": 0.7677284570784724}, {"category": "H03", "promo_type": "PR06", "rows": 48132.0, "revenue": 62257.270000000004, "sales_qty": 9585.0, "avg_daily_revenue": 1.293469417435386, "avg_selling_price": 6.495281168492436, "low_stock_days": 22518.0, "low_stock_rate": 0.46783844427823484}, {"category": "H01", "promo_type": "PR09", "rows": 32484.0, "revenue": 60753.38, "sales_qty": 8754.0, "avg_daily_revenue": 1.8702555104051224, "avg_selling_price": 6.940070824765821, "low_stock_days": 20396.0, "low_stock_rate": 0.6278783401058983}, {"category": "H03", "promo_type": "PR04", "rows": 9974.0, "revenue": 49331.48, "sales_qty": 375.0, "avg_daily_revenue": 4.94600761981151, "avg_selling_price": 131.55061333333333, "low_stock_days": 7130.0, "low_stock_rate": 0.7148586324443553}, {"category": "H01", "promo_type": "PR08", "rows": 6782.0, "revenue": 45373.0, "sales_qty": 3498.0, "avg_daily_revenue": 6.690209377764671, "avg_selling_price": 12.971126357918811, "low_stock_days": 4395.0, "low_stock_rate": 0.6480389265703332}, {"category": "H00", "promo_type": "PR02", "rows": 29608.0, "revenue": 29055.2, "sales_qty": 6919.0, "avg_daily_revenue": 0.9813293704404216, "avg_selling_price": 4.199335164041046, "low_stock_days": 3814.0, "low_stock_rate": 0.12881653607133206}, {"category": "H00", "promo_type": "PR04", "rows": 7246.0, "revenue": 25284.25, "sales_qty": 16277.0, "avg_daily_revenue": 3.489407949213359, "avg_selling_price": 1.5533728574061558, "low_stock_days": 1834.0, "low_stock_rate": 0.25310516146839634}, {"category": "H01", "promo_type": "PR18", "rows": 1920.0, "revenue": 24221.37, "sales_qty": 4000.0, "avg_daily_revenue": 12.615296875, "avg_selling_price": 6.0553425, "low_stock_days": 689.0, "low_stock_rate": 0.35885416666666664}, {"category": "H03", "promo_type": "PR16", "rows": 130.0, "revenue": 20582.22, "sales_qty": 1630.0, "avg_daily_revenue": 158.32476923076925, "avg_selling_price": 12.62712883435583, "low_stock_days": 68.0, "low_stock_rate": 0.5230769230769231}, {"category": "H03", "promo_type": "PR07", "rows": 22209.0, "revenue": 17654.74, "sales_qty": 1763.0, "avg_daily_revenue": 0.7949362870908191, "avg_selling_price": 10.014032898468521, "low_stock_days": 10295.0, "low_stock_rate": 0.46355081273357646}, {"category": "H00", "promo_type": "PR01", "rows": 2950.0, "revenue": 15017.9, "sales_qty": 2158.0, "avg_daily_revenue": 5.090813559322034, "avg_selling_price": 6.95917516218721, "low_stock_days": 1650.0, "low_stock_rate": 0.559322033898305}, {"category": "H00", "promo_type": "PR11", "rows": 10293.0, "revenue": 13770.199999999999, "sales_qty": 11118.0, "avg_daily_revenue": 1.3378218206548138, "avg_selling_price": 1.238550098938658, "low_stock_days": 1942.0, "low_stock_rate": 0.18867191295054891}, {"category": "H02", "promo_type": "PR05", "rows": 1012.0, "revenue": 11656.21, "sales_qty": 2520.782, "avg_daily_revenue": 11.517994071146244, "avg_selling_price": 4.624045236755895, "low_stock_days": 577.0, "low_stock_rate": 0.5701581027667985}, {"category": "H02", "promo_type": "PR03", "rows": 848.0, "revenue": 8962.22, "sales_qty": 1620.944, "avg_daily_revenue": 10.568655660377358, "avg_selling_price": 5.529012723450038, "low_stock_days": 242.0, "low_stock_rate": 0.28537735849056606}, {"category": "H03", "promo_type": "PR13", "rows": 581.0, "revenue": 8046.639999999999, "sales_qty": 88.0, "avg_daily_revenue": 13.849638554216867, "avg_selling_price": 91.43909090909091, "low_stock_days": 482.0, "low_stock_rate": 0.8296041308089501}, {"category": "H01", "promo_type": "PR01", "rows": 2757.0, "revenue": 5300.94, "sales_qty": 324.0, "avg_daily_revenue": 1.92272034820457, "avg_selling_price": 16.360925925925926, "low_stock_days": 1164.0, "low_stock_rate": 0.42219804134929273}, {"category": "H00", "promo_type": "PR18", "rows": 2351.0, "revenue": 5027.77, "sales_qty": 917.0, "avg_daily_revenue": 2.13856656741812, "avg_selling_price": 5.482846237731734, "low_stock_days": 165.0, "low_stock_rate": 0.07018290089323692}, {"category": "H00", "promo_type": "PR13", "rows": 340.0, "revenue": 4273.009999999999, "sales_qty": 474.0, "avg_daily_revenue": 12.567676470588234, "avg_selling_price": 9.014789029535864, "low_stock_days": 54.0, "low_stock_rate": 0.1588235294117647}, {"category": "H00", "promo_type": "PR08", "rows": 1311.0, "revenue": 3735.12, "sales_qty": 615.0, "avg_daily_revenue": 2.849061784897025, "avg_selling_price": 6.073365853658537, "low_stock_days": 764.0, "low_stock_rate": 0.5827612509534706}, {"category": "H01", "promo_type": "PR13", "rows": 288.0, "revenue": 3415.23, "sales_qty": 229.0, "avg_daily_revenue": 11.8584375, "avg_selling_price": 14.913668122270742, "low_stock_days": 254.0, "low_stock_rate": 0.8819444444444444}, {"category": "H03", "promo_type": "PR02", "rows": 5928.0, "revenue": 3374.76, "sales_qty": 217.0, "avg_daily_revenue": 0.5692914979757085, "avg_selling_price": 15.55188940092166, "low_stock_days": 3573.0, "low_stock_rate": 0.6027327935222672}, {"category": "H03", "promo_type": "PR18", "rows": 1669.0, "revenue": 1904.53, "sales_qty": 227.0, "avg_daily_revenue": 1.1411204313960455, "avg_selling_price": 8.39, "low_stock_days": 1658.0, "low_stock_rate": 0.9934092270820851}, {"category": "H03", "promo_type": "PR08", "rows": 320.0, "revenue": 865.58, "sales_qty": 59.0, "avg_daily_revenue": 2.7049375, "avg_selling_price": 14.670847457627119, "low_stock_days": 161.0, "low_stock_rate": 0.503125}, {"category": "H02", "promo_type": "PR07", "rows": 259.0, "revenue": 851.41, "sales_qty": 175.76, "avg_daily_revenue": 3.287297297297297, "avg_selling_price": 4.844162494310424, "low_stock_days": 101.0, "low_stock_rate": 0.38996138996138996}, {"category": "H01", "promo_type": "PR02", "rows": 929.0, "revenue": 485.44, "sales_qty": 32.0, "avg_daily_revenue": 0.52254036598493, "avg_selling_price": 15.17, "low_stock_days": 103.0, "low_stock_rate": 0.1108719052744887}, {"category": "H01", "promo_type": "PR15", "rows": 19.0, "revenue": 454.08, "sales_qty": 15.0, "avg_daily_revenue": 23.89894736842105, "avg_selling_price": 30.272, "low_stock_days": 13.0, "low_stock_rate": 0.6842105263157895}, {"category": "H01", "promo_type": "PR04", "rows": 796.0, "revenue": 188.48, "sales_qty": 63.0, "avg_daily_revenue": 0.23678391959798994, "avg_selling_price": 2.9917460317460316, "low_stock_days": 45.0, "low_stock_rate": 0.056532663316582916}, {"category": "H03", "promo_type": "PR12", "rows": 348.0, "revenue": 165.81, "sales_qty": 27.0, "avg_daily_revenue": 0.4764655172413793, "avg_selling_price": 6.141111111111111, "low_stock_days": 214.0, "low_stock_rate": 0.6149425287356322}], "diagnosis": [{"category": "H00", "store_type": "ST04", "is_promo": "False", "rows": 5842573.0, "revenue": 10583930.272, "sales_qty": 3521183.113, "avg_daily_revenue": "1.8115187045159726", "low_stock_days": 2687795.0, "low_stock_rate": 0.46003618611183805}, {"category": "H01", "store_type": "ST04", "is_promo": "False", "rows": 3618375.0, "revenue": 5810793.029, "sales_qty": 429514.0, "avg_daily_revenue": "1.605912330535116", "low_stock_days": 2428867.0, "low_stock_rate": 0.6712590596607593}, {"category": "H00", "store_type": "ST04", "is_promo": "True", "rows": 879920.0, "revenue": 3353380.3, "sales_qty": 695754.642, "avg_daily_revenue": "3.811005886898809", "low_stock_days": 417976.0, "low_stock_rate": 0.47501591053732156}, {"category": "H01", "store_type": "ST04", "is_promo": "True", "rows": 937198.0, "revenue": 3192120.12, "sales_qty": 252723.0, "avg_daily_revenue": "3.4060253222904873", "low_stock_days": 607135.0, "low_stock_rate": 0.6478193508735614}, {"category": "H03", "store_type": "ST04", "is_promo": "False", "rows": 2972853.0, "revenue": 2902573.37, "sales_qty": 501982.0, "avg_daily_revenue": "0.976359534090653", "low_stock_days": 1975855.0, "low_stock_rate": 0.6646325936734847}, {"category": "H00", "store_type": "ST03", "is_promo": "False", "rows": 1602812.0, "revenue": 2174225.16, "sales_qty": 879432.0, "avg_daily_revenue": "1.3565066645370762", "low_stock_days": 607883.0, "low_stock_rate": 0.37926032497884965}, {"category": "H00", "store_type": "ST01", "is_promo": "False", "rows": 363366.0, "revenue": 1705884.04, "sales_qty": 627675.574, "avg_daily_revenue": "4.694671598333361", "low_stock_days": 110824.0, "low_stock_rate": 0.3049927621186352}, {"category": "H00", "store_type": "ST02", "is_promo": "False", "rows": 361092.0, "revenue": 1195975.62, "sales_qty": 190133.324, "avg_daily_revenue": "3.3121077730882993", "low_stock_days": 164962.0, "low_stock_rate": 0.4568420236394049}, {"category": "H03", "store_type": "ST04", "is_promo": "True", "rows": 391218.0, "revenue": 1137424.7, "sales_qty": 110230.0, "avg_daily_revenue": "2.907393575960206", "low_stock_days": 225058.0, "low_stock_rate": 0.5752751662755804}, {"category": "H01", "store_type": "ST01", "is_promo": "False", "rows": 306067.0, "revenue": 877669.67, "sales_qty": 76085.0, "avg_daily_revenue": "2.86757366851049", "low_stock_days": 141582.0, "low_stock_rate": 0.46258498956110916}, {"category": "H03", "store_type": "ST01", "is_promo": "False", "rows": 392241.0, "revenue": 660693.8200000001, "sales_qty": 61581.0, "avg_daily_revenue": "1.6844078512955047", "low_stock_days": 197424.0, "low_stock_rate": 0.5033232120048644}, {"category": "H01", "store_type": "ST03", "is_promo": "False", "rows": 449842.0, "revenue": 607826.09, "sales_qty": 46258.0, "avg_daily_revenue": "1.3511990654496466", "low_stock_days": 339261.0, "low_stock_rate": 0.754178133655817}, {"category": "H00", "store_type": "ST03", "is_promo": "True", "rows": 170937.0, "revenue": 516359.08999999997, "sales_qty": 118396.0, "avg_daily_revenue": "3.0207567115369987", "low_stock_days": 63980.0, "low_stock_rate": 0.3742899430784441}, {"category": "H00", "store_type": "ST01", "is_promo": "True", "rows": 45749.0, "revenue": 441171.26, "sales_qty": 90416.096, "avg_daily_revenue": "9.643298432752628", "low_stock_days": 13887.0, "low_stock_rate": 0.30354761852718093}, {"category": "H01", "store_type": "ST01", "is_promo": "True", "rows": 63850.0, "revenue": 435026.05, "sales_qty": 33649.0, "avg_daily_revenue": "6.813250587314017", "low_stock_days": 27012.0, "low_stock_rate": 0.423054032889585}, {"category": "H03", "store_type": "ST03", "is_promo": "False", "rows": 555567.0, "revenue": 425111.05, "sales_qty": 150283.0, "avg_daily_revenue": "0.7651841272069795", "low_stock_days": 381517.0, "low_stock_rate": 0.686716453641055}, {"category": "H01", "store_type": "ST02", "is_promo": "False", "rows": 166712.0, "revenue": 395735.85, "sales_qty": 28174.0, "avg_daily_revenue": "2.3737694347137577", "low_stock_days": 120945.0, "low_stock_rate": 0.7254726714333701}, {"category": "H03", "store_type": "ST01", "is_promo": "True", "rows": 49275.0, "revenue": 340168.62, "sales_qty": 19697.0, "avg_daily_revenue": "6.903472754946727", "low_stock_days": 20064.0, "low_stock_rate": 0.4071841704718417}, {"category": "H02", "store_type": "ST04", "is_promo": "False", "rows": 28883.0, "revenue": 327838.49, "sales_qty": 59946.402, "avg_daily_revenue": "11.35056919295087", "low_stock_days": 14593.0, "low_stock_rate": 0.5052453000034622}, {"category": "H01", "store_type": "ST03", "is_promo": "True", "rows": 93206.0, "revenue": 217173.09, "sales_qty": 15532.0, "avg_daily_revenue": "2.3300333669506252", "low_stock_days": 68925.0, "low_stock_rate": 0.7394910198914233}, {"category": "H03", "store_type": "ST02", "is_promo": "False", "rows": 84531.0, "revenue": 118746.71, "sales_qty": 23454.0, "avg_daily_revenue": "1.4047711490459123", "low_stock_days": 58931.0, "low_stock_rate": 0.6971525239261336}, {"category": "H00", "store_type": "ST02", "is_promo": "True", "rows": 8607.0, "revenue": 85839.02, "sales_qty": 8431.336, "avg_daily_revenue": "9.973163703961893", "low_stock_days": 3386.0, "low_stock_rate": 0.3934007203439061}, {"category": "H03", "store_type": "ST03", "is_promo": "True", "rows": 54428.0, "revenue": 81881.56, "sales_qty": 8739.0, "avg_daily_revenue": "1.504401411038436", "low_stock_days": 34388.0, "low_stock_rate": 0.6318071580803998}, {"category": "H02", "store_type": "ST01", "is_promo": "False", "rows": 2537.0, "revenue": 35085.4, "sales_qty": 5955.576, "avg_daily_revenue": "13.829483642096966", "low_stock_days": 1023.0, "low_stock_rate": 0.40323216397319667}, {"category": "H02", "store_type": "ST02", "is_promo": "False", "rows": 774.0, "revenue": 30909.42, "sales_qty": 3472.15, "avg_daily_revenue": "39.93465116279069", "low_stock_days": 262.0, "low_stock_rate": 0.3385012919896641}, {"category": "H02", "store_type": "ST04", "is_promo": "True", "rows": 1798.0, "revenue": 18887.86, "sales_qty": 3841.5, "avg_daily_revenue": "10.504927697441602", "low_stock_days": 781.0, "low_stock_rate": 0.43437152391546163}, {"category": "H02", "store_type": "ST03", "is_promo": "False", "rows": 4710.0, "revenue": 14063.26, "sales_qty": 2534.123, "avg_daily_revenue": "2.9858301486199577", "low_stock_days": 2771.0, "low_stock_rate": 0.5883227176220807}, {"category": "H01", "store_type": "ST02", "is_promo": "True", "rows": 4011.0, "revenue": 8704.35, "sales_qty": 817.0, "avg_daily_revenue": "2.1701196709050112", "low_stock_days": 2678.0, "low_stock_rate": 0.6676639242084268}, {"category": "H03", "store_type": "ST02", "is_promo": "True", "rows": 1385.0, "revenue": 2457.31, "sales_qty": 241.0, "avg_daily_revenue": "1.774231046931408", "low_stock_days": 851.0, "low_stock_rate": 0.6144404332129964}, {"category": "H02", "store_type": "ST01", "is_promo": "True", "rows": 127.0, "revenue": 1738.55, "sales_qty": 321.921, "avg_daily_revenue": "13.689370078740158", "low_stock_days": 35.0, "low_stock_rate": 0.2755905511811024}, {"category": "H02", "store_type": "ST03", "is_promo": "True", "rows": 194.0, "revenue": 843.43, "sales_qty": 154.065, "avg_daily_revenue": "4.347577319587629", "low_stock_days": 104.0, "low_stock_rate": 0.5360824742268041}], "recommendations": [{"category": "H00", "store_type": "ST04", "revenue": 3353380.3, "sales_qty": 695754.642, "low_stock_rate": 0.47501591053732156, "priority_score": 0.84, "recommended_action": "优先投入"}, {"category": "H00", "store_type": "ST03", "revenue": 516359.08999999997, "sales_qty": 118396.0, "low_stock_rate": 0.3742899430784441, "priority_score": 0.8, "recommended_action": "优先投入"}, {"category": "H00", "store_type": "ST01", "revenue": 441171.26, "sales_qty": 90416.096, "low_stock_rate": 0.30354761852718093, "priority_score": 0.7733, "recommended_action": "优先投入"}, {"category": "H03", "store_type": "ST04", "revenue": 1137424.7, "sales_qty": 110230.0, "low_stock_rate": 0.5752751662755804, "priority_score": 0.7067, "recommended_action": "观察优化"}, {"category": "H01", "store_type": "ST04", "revenue": 3192120.12, "sales_qty": 252723.0, "low_stock_rate": 0.6478193508735614, "priority_score": 0.6933, "recommended_action": "观察优化"}, {"category": "H01", "store_type": "ST01", "revenue": 435026.05, "sales_qty": 33649.0, "low_stock_rate": 0.423054032889585, "priority_score": 0.6467, "recommended_action": "观察优化"}, {"category": "H03", "store_type": "ST01", "revenue": 340168.62, "sales_qty": 19697.0, "low_stock_rate": 0.4071841704718417, "priority_score": 0.62, "recommended_action": "观察优化"}, {"category": "H00", "store_type": "ST02", "revenue": 85839.02, "sales_qty": 8431.336, "low_stock_rate": 0.3934007203439061, "priority_score": 0.5467, "recommended_action": "观察优化"}, {"category": "H02", "store_type": "ST04", "revenue": 18887.86, "sales_qty": 3841.5, "low_stock_rate": 0.43437152391546163, "priority_score": 0.3933, "recommended_action": "观察优化"}, {"category": "H02", "store_type": "ST01", "revenue": 1738.55, "sales_qty": 321.921, "low_stock_rate": 0.2755905511811024, "priority_score": 0.3733, "recommended_action": "观察优化"}, {"category": "H03", "store_type": "ST03", "revenue": 81881.56, "sales_qty": 8739.0, "low_stock_rate": 0.6318071580803998, "priority_score": 0.34, "recommended_action": "观察优化"}, {"category": "H03", "store_type": "ST02", "revenue": 2457.31, "sales_qty": 241.0, "low_stock_rate": 0.6144404332129964, "priority_score": 0.22, "recommended_action": "观察优化"}, {"category": "H02", "store_type": "ST03", "revenue": 843.43, "sales_qty": 154.065, "low_stock_rate": 0.5360824742268041, "priority_score": 0.1667, "recommended_action": "观察优化"}, {"category": "H01", "store_type": "ST03", "revenue": 217173.09, "sales_qty": 15532.0, "low_stock_rate": 0.7394910198914233, "priority_score": 0.3733, "recommended_action": "谨慎投放"}, {"category": "H01", "store_type": "ST02", "revenue": 8704.35, "sales_qty": 817.0, "low_stock_rate": 0.6676639242084268, "priority_score": 0.2067, "recommended_action": "谨慎投放"}]};
+    const state = { tab: "overview", promoStatus: "all", category: "all", promoType: "all", storeType: "all", action: "all" };
+    const C = { blue:"#2563eb", teal:"#0f9f8f", slate:"#64748b", orange:"#f97316", green:"#18a058", line:"#d9e0ea", ink:"#172033", muted:"#667085" };
+
+    const fmtMoney = v => Math.abs(v) >= 1e7 ? (v/1e6).toFixed(1)+"M" : Math.abs(v) >= 1e4 ? (v/1e4).toFixed(1)+"万" : Math.round(v).toLocaleString();
+    const fmtPct = v => (v * 100).toFixed(1) + "%";
+    const uniq = (arr, key) => ["all", ...Array.from(new Set(arr.map(d => d[key]).filter(Boolean))).sort()];
+    const label = v => v === "all" ? "全部" : v;
+    const tip = document.querySelector("#tip");
+
+    function showTip(html, ev) { tip.innerHTML = html; tip.style.left = ev.clientX + "px"; tip.style.top = ev.clientY + "px"; tip.style.opacity = 1; }
+    function hideTip() { tip.style.opacity = 0; }
+    function setOptions(id, values) {
+      const el = document.querySelector("#" + id);
+      el.innerHTML = values.map(v => `<option value="${v}">${label(v)}</option>`).join("");
+      el.value = state[id] || "all";
+    }
+    function initControls() {
+      setOptions("category", uniq([...DATA.promotion, ...DATA.diagnosis], "category"));
+      setOptions("promoType", uniq(DATA.promotion, "promo_type"));
+      setOptions("storeType", uniq(DATA.diagnosis, "store_type"));
+      setOptions("action", uniq(DATA.recommendations, "recommended_action"));
+      ["promoStatus", "category", "promoType", "storeType", "action"].forEach(id => {
+        document.querySelector("#" + id).addEventListener("change", e => { state[id] = e.target.value; render(); });
+      });
+      document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+        render();
+      }));
+    }
+    function svgWrap(inner, viewBox="0 0 760 330") { return `<svg viewBox="${viewBox}" role="img">${inner}</svg>`; }
+    function scale(v, min, max, a, b) { return max === min ? (a+b)/2 : a + (v-min) * (b-a) / (max-min); }
+    function gridLine(y, label) { return `<line class="axis" x1="48" y1="${y}" x2="736" y2="${y}"/><text class="tick" x="10" y="${y+4}">${label}</text>`; }
+
+    function kpis() {
+      const k = DATA.kpi;
+      return `
+        <div class="card kpi" style="--accent:${C.blue}"><div class="label">总销售额</div><div class="value">${fmtMoney(k.total_revenue)}</div><div class="note">销售额 = 销量 x 售价</div></div>
+        <div class="card kpi" style="--accent:${C.slate}"><div class="label">总销量</div><div class="value">${fmtMoney(k.total_sales_qty)}</div><div class="note">覆盖 2017-2019 月度数据</div></div>
+        <div class="card kpi" style="--accent:${C.teal}"><div class="label">促销销售额占比</div><div class="value">${fmtPct(k.promotion_revenue_share)}</div><div class="note">基于 promo_bin / discount 证据</div></div>
+        <div class="card kpi" style="--accent:${C.orange}"><div class="label">低库存率</div><div class="value">${fmtPct(k.low_stock_rate)}</div><div class="note">库存风险影响促销兑现</div></div>`;
+    }
+
+    function lineChart(rows) {
+      const months = Array.from(new Set(rows.map(d => d.month_start))).sort();
+      const by = Object.fromEntries(months.map(m => [m, {True:0, False:0}]));
+      rows.forEach(d => by[d.month_start][d.is_promo] += d.revenue);
+      const vals = months.flatMap(m => [by[m].True, by[m].False]);
+      const max = Math.max(...vals) * 1.08;
+      const x = i => scale(i, 0, months.length - 1, 52, 730);
+      const y = v => scale(v, 0, max, 290, 25);
+      const path = flag => months.map((m, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(by[m][flag]).toFixed(1)}`).join(" ");
+      const marks = months.map((m, i) => `<circle cx="${x(i)}" cy="${y(by[m].True)}" r="5" fill="${C.teal}" data-tip="${m}<br>促销销售额：${fmtMoney(by[m].True)}"/>`).join("");
+      return svgWrap(`
+        ${[0,.25,.5,.75,1].map(p => gridLine(scale(p,0,1,290,25), fmtMoney(max*(1-p)))).join("")}
+        <path d="${path("False")}" fill="none" stroke="${C.slate}" stroke-width="4"/>
+        <path d="${path("True")}" fill="none" stroke="${C.teal}" stroke-width="4"/>
+        ${marks}
+        <text x="52" y="318" class="tick">${months[0]}</text><text x="650" y="318" class="tick">${months[months.length-1]}</text>
+        <text x="570" y="32" fill="${C.muted}" font-size="12">点击月份联动 KPI 与占比</text>`);
+    }
+
+    function barChart(rows, key="promo_type") {
+      const grouped = {};
+      rows.forEach(d => { const k = key === "combo" ? `${d.category}-${d.promo_type}` : d[key]; grouped[k] = (grouped[k] || 0) + d.revenue; });
+      const items = Object.entries(grouped).filter(([k]) => k !== "none").sort((a,b) => b[1]-a[1]).slice(0,10);
+      const max = Math.max(...items.map(d => d[1]), 1);
+      return svgWrap(items.map(([name, value], i) => {
+        const y = 26 + i * 28, w = scale(value, 0, max, 0, 500);
+        return `<text x="10" y="${y+15}" font-size="11" fill="${C.muted}">${name}</text>
+          <rect x="155" y="${y}" width="${w}" height="18" rx="3" fill="${C.teal}" data-promo="${name}" data-tip="${name}<br>销售额：${fmtMoney(value)}"/>
+          <text x="${165+w}" y="${y+14}" font-size="11" fill="${C.ink}">${fmtMoney(value)}</text>`;
+      }).join(""));
+    }
+
+    function heatmap(rows) {
+      const cats = Array.from(new Set(rows.map(d => d.category))).sort();
+      const types = Array.from(new Set(rows.map(d => d.promo_type).filter(d => d !== "none"))).sort();
+      const max = Math.max(...rows.map(d => d.revenue), 1);
+      const cells = [];
+      cats.forEach((cat, r) => types.forEach((type, c) => {
+        const hit = rows.find(d => d.category === cat && d.promo_type === type);
+        const v = hit ? hit.revenue : 0;
+        const alpha = .12 + .82 * (v / max);
+        cells.push(`<rect x="${110+c*70}" y="${42+r*42}" width="58" height="30" rx="4" fill="${C.blue}" opacity="${alpha}" data-cat="${cat}" data-type="${type}" data-tip="${cat} / ${type}<br>销售额：${fmtMoney(v)}"/>
+          <text x="${139+c*70}" y="${62+r*42}" text-anchor="middle" font-size="10" fill="${v/max > .45 ? "#fff" : C.ink}">${v ? fmtMoney(v) : "-"}</text>`);
+      }));
+      return svgWrap(`
+        ${types.map((t,i)=>`<text x="${139+i*70}" y="28" class="tick" text-anchor="middle">${t}</text>`).join("")}
+        ${cats.map((c,i)=>`<text x="76" y="${63+i*42}" class="tick" text-anchor="end">${c}</text>`).join("")}
+        ${cells.join("")}`);
+    }
+
+    function scatter(rows, mode="risk") {
+      const maxRev = Math.max(...rows.map(d => d.revenue), 1);
+      const maxQty = Math.max(...rows.map(d => d.sales_qty), 1);
+      const items = rows.map(d => {
+        const x = scale(d.revenue, 0, maxRev, 58, 720);
+        const y = scale(d.low_stock_rate, 0, 1, 288, 28);
+        const r = scale(d.sales_qty, 0, maxQty, 5, 22);
+        const color = mode === "action" ? (d.recommended_action === "优先投入" ? C.teal : d.recommended_action === "谨慎投放" ? C.orange : C.slate) : C.orange;
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity=".72" data-tip="${d.category} / ${d.store_type || d.promo_type}<br>销售额：${fmtMoney(d.revenue)}<br>低库存率：${fmtPct(d.low_stock_rate)}${d.recommended_action ? "<br>建议：" + d.recommended_action : ""}"/>`;
+      }).join("");
+      return svgWrap(`
+        ${[0,.25,.5,.75,1].map(p => gridLine(scale(p,0,1,288,28), fmtPct(1-p))).join("")}
+        <line class="axis" x1="58" y1="288" x2="730" y2="288"/>
+        ${items}
+        <text x="54" y="318" class="tick">销售额低</text><text x="672" y="318" class="tick">销售额高</text>`);
+    }
+
+    function tableRows(rows) {
+      return `<table><thead><tr><th>品类</th><th>门店</th><th>销售额</th><th>低库存率</th><th>优先级</th><th>建议</th></tr></thead><tbody>${rows.slice(0,12).map(d => `
+        <tr><td>${d.category}</td><td>${d.store_type}</td><td>${fmtMoney(d.revenue)}</td><td>${fmtPct(d.low_stock_rate)}</td><td>${d.priority_score.toFixed(2)}</td><td><span class="pill">${d.recommended_action}</span></td></tr>`).join("")}</tbody></table>`;
+    }
+
+    function filteredPromotion() {
+      return DATA.promotion.filter(d => (state.category === "all" || d.category === state.category) && (state.promoType === "all" || d.promo_type === state.promoType));
+    }
+    function filteredDiagnosis() {
+      return DATA.diagnosis.filter(d => (state.category === "all" || d.category === state.category) && (state.storeType === "all" || d.store_type === state.storeType) && (state.promoStatus === "all" || d.is_promo === state.promoStatus));
+    }
+    function filteredReco() {
+      return DATA.recommendations.filter(d => (state.category === "all" || d.category === state.category) && (state.storeType === "all" || d.store_type === state.storeType) && (state.action === "all" || d.recommended_action === state.action));
+    }
+
+    function overview() {
+      const rows = DATA.monthly.filter(d => state.promoStatus === "all" || d.is_promo === state.promoStatus);
+      return `<section class="grid">${kpis()}
+        <div class="card span-8"><p class="title">月度销售额趋势</p><p class="hint">促销与非促销对比，点击点位可作为 Tableau 中 Dashboard Action 的来源。</p>${lineChart(rows)}</div>
+        <div class="card span-4 short"><p class="title">分析结论</p><p class="hint">促销销售额占比约 26.1%，但低库存率约 55.1%。促销策略需要与备货协同，避免高需求被库存约束削弱。</p>${scatter(DATA.recommendations, "action")}</div>
+      </section>`;
+    }
+    function promotion() {
+      const rows = filteredPromotion();
+      return `<section class="grid">
+        <div class="card span-5"><p class="title">促销类型销售额 Top 10</p><p class="hint">点击条形可把促销类型带入全局筛选。</p>${barChart(rows)}</div>
+        <div class="card span-7"><p class="title">品类 x 促销类型热力图</p><p class="hint">用收入深浅识别高贡献组合。</p>${heatmap(rows.filter(d => d.promo_type !== "none"))}</div>
+        <div class="card span-12 short"><p class="title">低库存率解释</p>${scatter(rows.filter(d => d.promo_type !== "none"))}</div>
+      </section>`;
+    }
+    function diagnosis() {
+      const rows = filteredDiagnosis();
+      return `<section class="grid">
+        <div class="card span-7"><p class="title">商品与门店组合风险</p><p class="hint">横轴销售额，纵轴低库存率，气泡大小表示销量。</p>${scatter(rows)}</div>
+        <div class="card span-5"><p class="title">组合收入 Top 10</p>${barChart(rows.map(d => ({...d, promo_type:d.store_type})), "combo")}</div>
+        <div class="card span-12 note-card">点击高销售且低库存率偏高的组合时，最终 Tableau 看板应联动右侧明细表；面试讲解重点是把“促销效果”转译为“补货与投放优先级”。</div>
+      </section>`;
+    }
+    function recommendation() {
+      const rows = filteredReco().sort((a,b) => b.priority_score - a.priority_score);
+      return `<section class="grid">
+        <div class="card span-6"><p class="title">经营建议优先级矩阵</p><p class="hint">颜色代表建议动作，点击气泡后联动建议表。</p>${scatter(rows, "action")}</div>
+        <div class="card span-6"><p class="title">Top 建议表</p>${tableRows(rows)}</div>
+        <div class="card span-12 note-card">建议口径：优先投入 = 销售贡献高且库存风险可控；观察优化 = 收入较高但风险或效率需复盘；谨慎投放 = 低库存风险过高，促销前应先联动备货。</div>
+      </section>`;
+    }
+    function render() {
+      const app = document.querySelector("#app");
+      app.innerHTML = state.tab === "overview" ? overview() : state.tab === "promotion" ? promotion() : state.tab === "diagnosis" ? diagnosis() : recommendation();
+      app.querySelectorAll("[data-tip]").forEach(el => {
+        el.addEventListener("mousemove", e => showTip(el.dataset.tip, e));
+        el.addEventListener("mouseleave", hideTip);
+        el.addEventListener("click", () => {
+          if (el.dataset.cat) { state.category = el.dataset.cat; document.querySelector("#category").value = state.category; }
+          if (el.dataset.type) { state.promoType = el.dataset.type; document.querySelector("#promoType").value = state.promoType; }
+          render();
+        });
+      });
+    }
+    initControls();
+    render();
+  </script>
+</body>
+</html>
